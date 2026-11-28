@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Горе от ума — Тренажер ролей (Действие II, Явления 7–13)</title>
+  <style>
+    /* =====================================================================
+       ЦВЕТОВЫЕ ТОКЕНЫ: СВЕТЛАЯ И ГЛУБОКАЯ ТЁМНАЯ ТЕМА
+       ===================================================================== */
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-muted: #eef1f6;
+      --surface-hover: #e2e7f0;
+      --border: #dce2ec;
+      --text: #111827;
+      --text-secondary: #4b5563;
+      --text-muted: #7b8494;
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --accent-soft: #eef2ff;
+      --accent-border: #c7d2fe;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 6px 18px rgba(15, 23, 42, 0.09);
+      --radius: 14px;
+      --radius-sm: 10px;
+
+      /* Кнопка темы (в светлой теме — контрастная тёмная, чтобы сразу выделялась) */
+      --theme-btn-bg: #161920;
+      --theme-btn-text: #f3f5f8;
+      --theme-btn-border: #2a303c;
+      --theme-btn-hover: #242936;
+
+      /* Акцентные цвета персонажей (светлая тема) */
+      --c-molchalin: #4f46e5;
+      --c-sofia: #db2777;
+      --c-chatsky: #059669;
+      --c-liza: #d97706;
+      --c-skalozub: #7c3aed;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0d0f12;
+      --surface: #161920;
+      --surface-muted: #1e222b;
+      --surface-hover: #272c38;
+      --border: #2a303c;
+      --text: #e6eaf0;
+      --text-secondary: #9aa3b2;
+      --text-muted: #6c7687;
+      --accent: #6366f1;
+      --accent-hover: #818cf8;
+      --accent-soft: rgba(99, 102, 241, 0.14);
+      --accent-border: rgba(129, 140, 248, 0.35);
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.45);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.55);
+
+      /* Кнопка темы (в тёмной теме — светлая/тёплая акцентная) */
+      --theme-btn-bg: #f3f5f8;
+      --theme-btn-text: #0d0f12;
+      --theme-btn-border: #d7dde8;
+      --theme-btn-hover: #ffffff;
+
+      /* Акцентные цвета персонажей (тёмная тема — мягкие и хорошо читаемые) */
+      --c-molchalin: #818cf8;
+      --c-sofia: #f472b6;
+      --c-chatsky: #34d399;
+      --c-liza: #fbbf24;
+      --c-skalozub: #a78bfa;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      background-color: var(--bg);
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.58;
+      min-height: 100vh;
+      transition: background-color 0.2s ease, color 0.2s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 18px 16px 64px;
+    }
+
+    /* =====================================================================
+       ШАПКА ПРИЛОЖЕНИЯ И КНОПКА ПЕРЕКЛЮЧЕНИЯ ТЕМЫ
+       ===================================================================== */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 18px;
+      padding: 16px 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      flex-wrap: wrap;
+    }
+
+    .title-group h1 {
+      font-size: 1.32rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .title-group p {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    /* Крупная и заметная кнопка смены темы */
+    .theme-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 11px 18px;
+      min-height: 44px;
+      border-radius: var(--radius-sm);
+      background: var(--theme-btn-bg);
+      color: var(--theme-btn-text);
+      border: 1px solid var(--theme-btn-border);
+      font-size: 0.94rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      box-shadow: var(--shadow-md);
+      white-space: nowrap;
+    }
+
+    .theme-toggle-btn:hover {
+      background: var(--theme-btn-hover);
+    }
+
+    .theme-toggle-btn svg {
+      width: 19px;
+      height: 19px;
+      flex-shrink: 0;
+    }
+
+    .btn-icon {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 14px;
+      min-height: 44px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .btn-icon:hover {
+      background: var(--surface-hover);
+      color: var(--text);
+    }
+
+    .btn-icon.active {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+
+    /* =====================================================================
+       ПАНЕЛЬ УПРАВЛЕНИЯ (РОЛИ, ЯВЛЕНИЯ, РЕЖИМЫ)
+       ===================================================================== */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .panel-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .panel-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 13px;
+      min-height: 38px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .chip:hover {
+      background: var(--surface-hover);
+      color: var(--text);
+    }
+
+    .chip.active {
+      background: var(--accent);
+      border-color: transparent;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(99, 102, 241, 0.3);
+    }
+
+    .chip .badge {
+      font-size: 0.76rem;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.08);
+      font-weight: 700;
+    }
+
+    [data-theme="dark"] .chip .badge {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .chip.active .badge {
+      background: rgba(255, 255, 255, 0.24);
+      color: #ffffff;
+    }
+
+    .role-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .chip.active .role-dot {
+      background: #ffffff !important;
+    }
+
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--surface-muted);
+      padding: 5px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .mode-tab {
+      padding: 10px 12px;
+      min-height: 42px;
+      border-radius: 9px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-align: center;
+    }
+
+    .mode-tab:hover {
+      color: var(--text);
+    }
+
+    .mode-tab.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* =====================================================================
+       МАССОВЫЕ КНОПКИ И КАРТОЧКИ СЦЕНАРИЯ
+       ===================================================================== */
+    .bulk-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      padding: 12px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .bulk-info {
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+    }
+
+    .bulk-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .btn-sm {
+      padding: 8px 12px;
+      min-height: 36px;
+      border-radius: 8px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      background: var(--surface-muted);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-sm:hover {
+      background: var(--surface-hover);
+    }
+
+    .btn-sm.primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: transparent;
+    }
+
+    .btn-sm.primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-sm.active-state {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent-border);
+    }
+
+    .scene-block {
+      margin-bottom: 26px;
+    }
+
+    .scene-header {
+      padding: 12px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius-sm);
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .scene-header h2 {
+      font-size: 1.06rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .scene-header .participants {
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+      font-style: italic;
+      margin-top: 3px;
+    }
+
+    .stage-direction {
+      padding: 8px 14px;
+      margin: 6px 0 10px;
+      border-radius: 8px;
+      background: var(--surface-muted);
+      color: var(--text-secondary);
+      font-size: 0.86rem;
+      font-style: italic;
+      border-left: 3px solid var(--border);
+    }
+
+    .line-item {
+      padding: 13px 16px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 9px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .line-item.muted-line {
+      background: transparent;
+      border-color: transparent;
+      padding: 8px 14px;
+      color: var(--text-muted);
+    }
+
+    .line-item.muted-line .line-body {
+      color: var(--text-muted);
+    }
+
+    .line-item.highlighted-line {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      border-left: 4px solid var(--accent);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .line-item.highlighted-line .line-text {
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .line-item.interactive-line {
+      border-color: var(--accent-border);
+      border-left: 4px solid var(--accent);
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+    }
+
+    .line-item.interactive-line:hover {
+      background: var(--surface-muted);
+    }
+
+    .line-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 5px;
+    }
+
+    .line-header-left {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .char-name {
+      font-size: 0.86rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .remark {
+      font-size: 0.86rem;
+      font-style: italic;
+      color: var(--text-muted);
+    }
+
+    .tap-hint {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .line-body {
+      font-size: 1.03rem;
+      white-space: pre-line;
+      word-break: break-word;
+    }
+
+    .inline-remark {
+      display: block;
+      margin: 5px 0;
+      font-size: 0.86rem;
+      font-style: italic;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    .hidden-placeholder {
+      padding: 15px 14px;
+      margin: 6px 0 10px;
+      border-radius: 9px;
+      background: var(--surface-muted);
+      border: 1px dashed var(--border);
+      color: var(--text-secondary);
+      font-size: 0.92rem;
+      text-align: center;
+      user-select: none;
+    }
+
+    .first-letters-box {
+      padding: 11px 14px;
+      margin: 6px 0 10px;
+      border-radius: 9px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.99rem;
+      line-height: 1.65;
+      color: var(--text);
+      white-space: pre-line;
+    }
+
+    .line-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 10px;
+    }
+
+    /* =====================================================================
+       РЕЖИМ «РЕПЕТИЦИЯ» (ПОШАГОВЫЕ КАРТОЧКИ)
+       ===================================================================== */
+    .rehearsal-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .progress-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 9px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .progress-scene {
+      color: var(--accent);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 9px;
+      background: var(--surface-muted);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .cue-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .cue-title {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .cue-item {
+      padding: 9px 13px;
+      border-left: 3px solid var(--border);
+      margin-bottom: 8px;
+      color: var(--text-secondary);
+      background: var(--surface-muted);
+      border-radius: 0 8px 8px 0;
+    }
+
+    .cue-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .target-card {
+      background: var(--surface);
+      border: 2px solid var(--accent-border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .rehearsal-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 4px;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      flex: 1;
+      min-width: 140px;
+      padding: 13px 16px;
+      min-height: 48px;
+      border-radius: var(--radius-sm);
+      font-size: 0.96rem;
+      font-weight: 700;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+      text-align: center;
+    }
+
+    .nav-btn:hover:not(:disabled) {
+      background: var(--surface-muted);
+    }
+
+    .nav-btn.primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: transparent;
+    }
+
+    .nav-btn.primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .kbd-hint {
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .empty-state {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px 20px;
+      text-align: center;
+      color: var(--text-secondary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .empty-state h3 {
+      color: var(--text);
+      margin-bottom: 8px;
+      font-size: 1.08rem;
+    }
+
+    .empty-state .chips {
+      justify-content: center;
+      margin-top: 14px;
+    }
+
+    /* =====================================================================
+       АДАПТИВНОСТЬ ДЛЯ МОБИЛЬНЫХ УСТРОЙСТВ
+       ===================================================================== */
+    @media (max-width: 640px) {
+      .app-container {
+        padding: 12px 10px 48px;
+      }
+      .header {
+        padding: 14px;
+      }
+      .title-group h1 {
+        font-size: 1.15rem;
+      }
+      .header-actions {
+        width: 100%;
+      }
+      .theme-toggle-btn {
+        flex: 1;
+      }
+      .mode-tabs {
+        grid-template-columns: 1fr;
+      }
+      .kbd-hint {
+        display: none;
+      }
+      .line-body {
+        font-size: 0.99rem;
+      }
+      .tap-hint {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Шапка с заметной кнопкой переключения темы -->
+    <header class="header">
+      <div class="title-group">
+        <h1>«Горе от ума» — Тренажер ролей</h1>
+        <p>А. С. Грибоедов · Действие II, Явления 7–13</p>
+      </div>
+      <div class="header-actions">
+        <button id="toggleRemarksBtn" class="btn-icon active" type="button" aria-pressed="true" title="Показать или скрыть авторские ремарки">
+          <span id="remarksIcon" aria-hidden="true">👁️</span>
+          <span>Ремарки: <strong id="remarksStatus">Вкл</strong></span>
+        </button>
+        <button id="toggleThemeBtn" class="theme-toggle-btn" type="button" aria-label="Переключить тему оформления">
+          <span id="themeIconWrap" aria-hidden="true"></span>
+          <span id="themeText">Тёмная тема</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Панель выбора роли, явлений и режима -->
+    <section class="panel" aria-label="Настройки тренажера">
+      <div class="panel-row">
+        <div class="panel-label">Выберите роль</div>
+        <div id="roleChips" class="chips"></div>
+      </div>
+
+      <div class="panel-row">
+        <div class="panel-label">Фильтр по явлениям</div>
+        <div id="sceneChips" class="chips"></div>
+      </div>
+
+      <div class="panel-row">
+        <div class="panel-label">Режим обучения</div>
+        <div id="modeTabs" class="mode-tabs" role="tablist">
+          <button class="mode-tab active" data-mode="script" type="button" role="tab">Сценарий</button>
+          <button class="mode-tab" data-mode="rehearsal" type="button" role="tab">Репетиция</button>
+          <button class="mode-tab" data-mode="reading" type="button" role="tab">Чтение</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Рабочая область -->
+    <main id="contentRoot"></main>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. ТОЧНЫЙ ТЕКСТ ПЬЕСЫ (А. С. Грибоедов, «Горе от ума», Д. II, Явл. 7–13)
+    // =========================================================================
+    const ROLES = [
+      { id: "ALL", label: "Все роли", color: "var(--text-muted)" },
+      { id: "Молчалин", label: "Молчалин", color: "var(--c-molchalin)" },
+      { id: "София", label: "София", color: "var(--c-sofia)" },
+      { id: "Чацкий", label: "Чацкий", color: "var(--c-chatsky)" },
+      { id: "Лиза", label: "Лиза", color: "var(--c-liza)" },
+      { id: "Скалозуб", label: "Скалозуб", color: "var(--c-skalozub)" }
+    ];
+
+    const ROLE_COLOR_MAP = Object.fromEntries(ROLES.map(r => [r.id, r.color]));
+
+    const SCENES = [
+      {
+        id: 7,
+        title: "Явление 7",
+        participants
