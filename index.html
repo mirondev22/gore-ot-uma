@@ -2,7 +2,7 @@
 <html lang="ru" data-theme="light">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Горе от ума — Тренажер ролей (Действие II, Явления 7–13)</title>
   <style>
     /* =====================================================================
@@ -26,13 +26,22 @@
       --radius: 14px;
       --radius-sm: 10px;
 
-      /* Кнопка темы (в светлой теме — контрастная тёмная, чтобы сразу выделялась) */
+      /* Кнопка смены темы */
       --theme-btn-bg: #161920;
       --theme-btn-text: #f3f5f8;
       --theme-btn-border: #2a303c;
       --theme-btn-hover: #242936;
 
-      /* Акцентные цвета персонажей (светлая тема) */
+      /* Яркая контрастная кнопка ударений для Лизы */
+      --stress-btn-bg: #d97706;
+      --stress-btn-text: #ffffff;
+      --stress-btn-border: #b45309;
+      --stress-btn-hover: #b45309;
+      --stress-btn-off-bg: #fef3c7;
+      --stress-btn-off-text: #92400e;
+      --stress-btn-off-border: #f59e0b;
+
+      /* Акцентные цвета персонажей */
       --c-molchalin: #4f46e5;
       --c-sofia: #db2777;
       --c-chatsky: #059669;
@@ -56,13 +65,22 @@
       --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.45);
       --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.55);
 
-      /* Кнопка темы (в тёмной теме — светлая/тёплая акцентная) */
+      /* Кнопка смены темы в тёмной теме */
       --theme-btn-bg: #f3f5f8;
       --theme-btn-text: #0d0f12;
       --theme-btn-border: #d7dde8;
       --theme-btn-hover: #ffffff;
 
-      /* Акцентные цвета персонажей (тёмная тема — мягкие и хорошо читаемые) */
+      /* Кнопка ударений в тёмной теме */
+      --stress-btn-bg: #f59e0b;
+      --stress-btn-text: #0d0f12;
+      --stress-btn-border: #fbbf24;
+      --stress-btn-hover: #fbbf24;
+      --stress-btn-off-bg: rgba(245, 158, 11, 0.16);
+      --stress-btn-off-text: #fbbf24;
+      --stress-btn-off-border: rgba(251, 191, 36, 0.45);
+
+      /* Акцентные цвета персонажей в тёмной теме */
       --c-molchalin: #818cf8;
       --c-sofia: #f472b6;
       --c-chatsky: #34d399;
@@ -78,6 +96,7 @@
 
     html {
       background-color: var(--bg);
+      -webkit-text-size-adjust: 100%;
     }
 
     body {
@@ -85,7 +104,11 @@
       background-color: var(--bg);
       color: var(--text);
       line-height: 1.58;
-      min-height: 100vh;
+      min-height: 100dvh;
+      padding-top: env(safe-area-inset-top);
+      padding-right: env(safe-area-inset-right);
+      padding-bottom: env(safe-area-inset-bottom);
+      padding-left: env(safe-area-inset-left);
       transition: background-color 0.2s ease, color 0.2s ease;
       -webkit-tap-highlight-color: transparent;
     }
@@ -94,11 +117,11 @@
       width: 100%;
       max-width: 920px;
       margin: 0 auto;
-      padding: 18px 16px 64px;
+      padding: 18px 16px calc(64px + env(safe-area-inset-bottom));
     }
 
     /* =====================================================================
-       ШАПКА ПРИЛОЖЕНИЯ И КНОПКА ПЕРЕКЛЮЧЕНИЯ ТЕМЫ
+       ШАПКА ПРИЛОЖЕНИЯ, КНОПКИ РЕМАРОК, УДАРЕНИЙ И СМЕНЫ ТЕМЫ
        ===================================================================== */
     .header {
       display: flex;
@@ -140,6 +163,9 @@
       border: none;
       background: none;
       color: inherit;
+      touch-action: manipulation;
+      -webkit-appearance: none;
+      appearance: none;
       transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
     }
 
@@ -147,7 +173,6 @@
       transform: scale(0.98);
     }
 
-    /* Крупная и заметная кнопка смены темы */
     .theme-toggle-btn {
       display: inline-flex;
       align-items: center;
@@ -166,14 +191,33 @@
       white-space: nowrap;
     }
 
-    .theme-toggle-btn:hover {
-      background: var(--theme-btn-hover);
-    }
-
     .theme-toggle-btn svg {
       width: 19px;
       height: 19px;
       flex-shrink: 0;
+    }
+
+    .stress-toggle-btn {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 16px;
+      min-height: 44px;
+      border-radius: var(--radius-sm);
+      background: var(--stress-btn-bg);
+      color: var(--stress-btn-text);
+      border: 1px solid var(--stress-btn-border);
+      font-size: 0.92rem;
+      font-weight: 700;
+      box-shadow: var(--shadow-sm);
+      white-space: nowrap;
+    }
+
+    .stress-toggle-btn.is-off {
+      background: var(--stress-btn-off-bg);
+      color: var(--stress-btn-off-text);
+      border-color: var(--stress-btn-off-border);
     }
 
     .btn-icon {
@@ -188,11 +232,7 @@
       font-size: 0.88rem;
       font-weight: 600;
       color: var(--text-secondary);
-    }
-
-    .btn-icon:hover {
-      background: var(--surface-hover);
-      color: var(--text);
+      white-space: nowrap;
     }
 
     .btn-icon.active {
@@ -241,18 +281,13 @@
       align-items: center;
       gap: 7px;
       padding: 8px 13px;
-      min-height: 38px;
+      min-height: 40px;
       border-radius: var(--radius-sm);
       background: var(--surface-muted);
       border: 1px solid var(--border);
       font-size: 0.88rem;
       font-weight: 600;
       color: var(--text-secondary);
-    }
-
-    .chip:hover {
-      background: var(--surface-hover);
-      color: var(--text);
     }
 
     .chip.active {
@@ -302,16 +337,12 @@
 
     .mode-tab {
       padding: 10px 12px;
-      min-height: 42px;
+      min-height: 44px;
       border-radius: 9px;
       font-size: 0.88rem;
       font-weight: 600;
       color: var(--text-secondary);
       text-align: center;
-    }
-
-    .mode-tab:hover {
-      color: var(--text);
     }
 
     .mode-tab.active {
@@ -350,7 +381,7 @@
 
     .btn-sm {
       padding: 8px 12px;
-      min-height: 36px;
+      min-height: 38px;
       border-radius: 8px;
       font-size: 0.83rem;
       font-weight: 600;
@@ -359,18 +390,10 @@
       border: 1px solid var(--border);
     }
 
-    .btn-sm:hover {
-      background: var(--surface-hover);
-    }
-
     .btn-sm.primary {
       background: var(--accent);
       color: #ffffff;
       border-color: transparent;
-    }
-
-    .btn-sm.primary:hover {
-      background: var(--accent-hover);
     }
 
     .btn-sm.active-state {
@@ -404,17 +427,6 @@
       color: var(--text-secondary);
       font-style: italic;
       margin-top: 3px;
-    }
-
-    .stage-direction {
-      padding: 8px 14px;
-      margin: 6px 0 10px;
-      border-radius: 8px;
-      background: var(--surface-muted);
-      color: var(--text-secondary);
-      font-size: 0.86rem;
-      font-style: italic;
-      border-left: 3px solid var(--border);
     }
 
     .line-item {
@@ -454,10 +466,7 @@
       border-left: 4px solid var(--accent);
       box-shadow: var(--shadow-sm);
       cursor: pointer;
-    }
-
-    .line-item.interactive-line:hover {
-      background: var(--surface-muted);
+      touch-action: manipulation;
     }
 
     .line-header {
@@ -651,18 +660,10 @@
       text-align: center;
     }
 
-    .nav-btn:hover:not(:disabled) {
-      background: var(--surface-muted);
-    }
-
     .nav-btn.primary {
       background: var(--accent);
       color: #ffffff;
       border-color: transparent;
-    }
-
-    .nav-btn.primary:hover:not(:disabled) {
-      background: var(--accent-hover);
     }
 
     .nav-btn:disabled {
@@ -699,11 +700,56 @@
     }
 
     /* =====================================================================
+       HOVER-ЭФФЕКТЫ ТОЛЬКО ДЛЯ УСТРОЙСТВ С КУРСОРОМ (ФИКС ДЛЯ IOS SAFARI)
+       ===================================================================== */
+    @media (hover: hover) {
+      .theme-toggle-btn:hover {
+        background: var(--theme-btn-hover);
+      }
+      .stress-toggle-btn:hover {
+        background: var(--stress-btn-hover);
+      }
+      .stress-toggle-btn.is-off:hover {
+        filter: brightness(0.96);
+      }
+      .btn-icon:hover {
+        background: var(--surface-hover);
+        color: var(--text);
+      }
+      .chip:hover {
+        background: var(--surface-hover);
+        color: var(--text);
+      }
+      .chip.active:hover {
+        background: var(--accent-hover);
+        color: #ffffff;
+      }
+      .mode-tab:hover {
+        color: var(--text);
+      }
+      .btn-sm:hover {
+        background: var(--surface-hover);
+      }
+      .btn-sm.primary:hover {
+        background: var(--accent-hover);
+      }
+      .line-item.interactive-line:hover {
+        background: var(--surface-muted);
+      }
+      .nav-btn:hover:not(:disabled) {
+        background: var(--surface-muted);
+      }
+      .nav-btn.primary:hover:not(:disabled) {
+        background: var(--accent-hover);
+      }
+    }
+
+    /* =====================================================================
        АДАПТИВНОСТЬ ДЛЯ МОБИЛЬНЫХ УСТРОЙСТВ
        ===================================================================== */
     @media (max-width: 640px) {
       .app-container {
-        padding: 12px 10px 48px;
+        padding: 12px 10px calc(48px + env(safe-area-inset-bottom));
       }
       .header {
         padding: 14px;
@@ -714,7 +760,8 @@
       .header-actions {
         width: 100%;
       }
-      .theme-toggle-btn {
+      .theme-toggle-btn,
+      .stress-toggle-btn {
         flex: 1;
       }
       .mode-tabs {
@@ -734,13 +781,17 @@
 </head>
 <body>
   <div class="app-container">
-    <!-- Шапка с заметной кнопкой переключения темы -->
+    <!-- Шапка с кнопками ремарок, ударений (для Лизы) и переключения темы -->
     <header class="header">
       <div class="title-group">
         <h1>«Горе от ума» — Тренажер ролей</h1>
         <p>А. С. Грибоедов · Действие II, Явления 7–13</p>
       </div>
       <div class="header-actions">
+        <button id="toggleStressBtn" class="stress-toggle-btn" type="button" aria-pressed="true" title="Включить или отключить ударения для роли Лизы">
+          <span aria-hidden="true">а́</span>
+          <span id="stressText">Убрать ударения</span>
+        </button>
         <button id="toggleRemarksBtn" class="btn-icon active" type="button" aria-pressed="true" title="Показать или скрыть авторские ремарки">
           <span id="remarksIcon" aria-hidden="true">👁️</span>
           <span>Ремарки: <strong id="remarksStatus">Вкл</strong></span>
@@ -780,18 +831,18 @@
 
   <script>
     // =========================================================================
-    // 1. ТОЧНЫЙ ТЕКСТ ПЬЕСЫ (А. С. Грибоедов, «Горе от ума», Д. II, Явл. 7–13)
+    // 1. РОЛИ (СТРОГО ЛАТИНСКИЕ КЛЮЧИ) И ТОЧНЫЙ ТЕКСТ ПЬЕСЫ
     // =========================================================================
     const ROLES = [
-      { id: "ALL", label: "Все роли", color: "var(--text-muted)" },
-      { id: "Молчалин", label: "Молчалин", color: "var(--c-molchalin)" },
-      { id: "София", label: "София", color: "var(--c-sofia)" },
-      { id: "Чацкий", label: "Чацкий", color: "var(--c-chatsky)" },
-      { id: "Лиза", label: "Лиза", color: "var(--c-liza)" },
-      { id: "Скалозуб", label: "Скалозуб", color: "var(--c-skalozub)" }
+      { id: "all", label: "Все роли", color: "var(--text-muted)" },
+      { id: "molchalin", label: "Молчалин", color: "var(--c-molchalin)" },
+      { id: "sofia", label: "София", color: "var(--c-sofia)" },
+      { id: "chatsky", label: "Чацкий", color: "var(--c-chatsky)" },
+      { id: "liza", label: "Лиза", color: "var(--c-liza)" },
+      { id: "skalozub", label: "Скалозуб", color: "var(--c-skalozub)" }
     ];
 
-    const ROLE_COLOR_MAP = Object.fromEntries(ROLES.map(r => [r.id, r.color]));
+    const ROLE_MAP = Object.fromEntries(ROLES.map(r => [r.id, r]));
 
     const SCENES = [
       {
@@ -800,78 +851,73 @@
         participants: "Скалозуб, Чацкий, София, Лиза.",
         items: [
           {
-            type: "line",
             id: "7-1",
-            character: "София",
+            role: "sofia",
             preRemark: "(бежит к окну)",
             segments: [
-              { type: "text", content: "Ах! Боже мой! упал, убился!" },
+              { type: "text", text: "Ах! Боже мой! упал, убился!" },
               { type: "remark", content: "(Теряет чувства.)" }
             ]
           },
           {
-            type: "line",
             id: "7-2",
-            character: "Чацкий",
+            role: "chatsky",
             segments: [
-              { type: "text", content: "Кто?\nКто это?" }
+              { type: "text", text: "Кто?\nКто это?" }
             ]
           },
           {
-            type: "line",
             id: "7-3",
-            character: "Скалозуб",
+            role: "skalozub",
             segments: [
-              { type: "text", content: "С кем беда?" }
+              { type: "text", text: "С кем беда?" }
             ]
           },
           {
-            type: "line",
             id: "7-4",
-            character: "Чацкий",
+            role: "chatsky",
             segments: [
-              { type: "text", content: "Она мертва со страху!" }
+              { type: "text", text: "Она мертва со страху!" }
             ]
           },
           {
-            type: "line",
             id: "7-5",
-            character: "Скалозуб",
+            role: "skalozub",
             segments: [
-              { type: "text", content: "Да кто? откудова?" }
+              { type: "text", text: "Да кто? откудова?" }
             ]
           },
           {
-            type: "line",
             id: "7-6",
-            character: "Чацкий",
+            role: "chatsky",
             segments: [
-              { type: "text", content: "Ушибся обо что?" }
+              { type: "text", text: "Ушибся обо что?" }
             ]
           },
           {
-            type: "line",
             id: "7-7",
-            character: "Скалозуб",
+            role: "skalozub",
             segments: [
-              { type: "text", content: "Уж не старик ли наш дал маху?" }
+              { type: "text", text: "Уж не старик ли наш дал маху?" }
             ]
           },
           {
-            type: "line",
             id: "7-8",
-            character: "Лиза",
+            role: "liza",
             preRemark: "(хлопочет около барышни)",
             segments: [
-              { type: "text", content: "Кому назначено-с: не миновать судьбы,\nМолчалин на́ лошадь садился, ногу в стремя,\nА лошадь на дыбы.\nОн об землю и прямо в темя." }
+              {
+                type: "text",
+                text: "Кому назначено-с: не миновать судьбы,\nМолчалин на́ лошадь садился, ногу в стремя,\nА лошадь на дыбы.\nОн об землю и прямо в темя.",
+                textStressed: "Кому́ назна́чено-с: не минова́ть судьбы́,\nМолча́лин на́ ло́шадь сади́лся, но́гу в стре́мя,\nА ло́шадь на дыбы́.\nОн об зе́млю и пря́мо в те́мя."
+              }
             ]
           },
           {
-            type: "line",
             id: "7-9",
-            character: "Скалозуб",
+            role: "skalozub",
             segments: [
-              { type: "text", content: "Поводья затянул, ну, жалкий же ездок.\nВзглянуть, как треснулся он — грудью или в бок?" },
+              { type: "text", text: "Поводья затянул, ну, жалкий же ездок.\nВзглянуть, как треснулся он — грудью или в бок?" },
               { type: "remark", content: "(Уходит.)" }
             ]
           }
@@ -883,187 +929,182 @@
         participants: "Те же, без Скалозуба.",
         items: [
           {
-            type: "line",
             id: "8-1",
-            character: "Чацкий",
+            role: "chatsky",
             segments: [
-              { type: "text", content: "Помочь ей чем? Скажи скорее." }
+              { type: "text", text: "Помочь ей чем? Скажи скорее." }
             ]
           },
           {
-            type: "line",
             id: "8-2",
-            character: "Лиза",
+            role: "liza",
             segments: [
-              { type: "text", content: "Там в комнате вода стоит." }
+              {
+                type: "text",
+                text: "Там в комнате вода стоит.",
+                textStressed: "Там в ко́мнате вода́ стои́т."
+              },
+              { type: "remark", content: "Чацкий бежит и приносит. Все следующее — вполголоса, — до того, как София очнется." }
             ]
           },
           {
-            type: "direction",
-            id: "8-dir-1",
-            content: "Чацкий бежит и приносит. Все следующее — вполголоса, — до того, как София очнется."
-          },
-          {
-            type: "line",
             id: "8-3",
-            character: "Лиза",
+            role: "liza",
             segments: [
-              { type: "text", content: "Стакан налейте." }
+              {
+                type: "text",
+                text: "Стакан налейте.",
+                textStressed: "Стака́н нале́йте."
+              }
             ]
           },
           {
-            type: "line",
             id: "8-4",
-            character: "Чацкий",
+            role: "chatsky",
             segments: [
-              { type: "text", content: "Уж налит.\nШнуровку отпусти вольнее,\nВиски ей уксусом потри,\nОпрыскивай водой. Смотри,\nСвободнее дыханье стало.\nПовеять чем?" }
+              { type: "text", text: "Уж налит.\nШнуровку отпусти вольнее,\nВиски ей уксусом потри,\nОпрыскивай водой. Смотри,\nСвободнее дыханье стало.\nПовеять чем?" }
             ]
           },
           {
-            type: "line",
             id: "8-5",
-            character: "Лиза",
+            role: "liza",
             segments: [
-              { type: "text", content: "Вот опахало." }
+              {
+                type: "text",
+                text: "Вот опахало.",
+                textStressed: "Вот опаха́ло."
+              }
             ]
           },
           {
-            type: "line",
             id: "8-6",
-            character: "Чацкий",
+            role: "chatsky",
             segments: [
-              { type: "text", content: "Гляди в окно,\nМолчалин на ногах давно!\nБезделица ее тревожит." }
+              { type: "text", text: "Гляди в окно,\nМолчалин на ногах давно!\nБезделица ее тревожит." }
             ]
           },
           {
-            type: "line",
             id: "8-7",
-            character: "Лиза",
+            role: "liza",
             segments: [
-              { type: "text", content: "Да-с, барышнин несчастен нрав.\nСо стороны смотреть не может,\nКак люди падают стремглав." }
+              {
+                type: "text",
+                text: "Да-с, барышнин несчастен нрав.\nСо стороны смотреть не может,\nКак люди падают стремглав.",
+                textStressed: "Да-с, ба́рышнин несча́стен нрав.\nСо стороны́ смотре́ть не мо́жет,\nКак лю́ди па́дают стремгла́в."
+              }
             ]
           },
           {
-            type: "line",
             id: "8-8",
-            character: "Чацкий",
+            role: "chatsky",
             segments: [
-              { type: "text", content: "Опрыскивай еще водою.\nВот так. Еще. Еще." }
+              { type: "text", text: "Опрыскивай еще водою.\nВот так. Еще. Еще." }
             ]
           },
           {
-            type: "line",
             id: "8-9",
-            character: "София",
+            role: "sofia",
             preRemark: "(с глубоким вздохом)",
             segments: [
-              { type: "text", content: "Кто здесь со мною?\nЯ точно как во сне." },
+              { type: "text", text: "Кто здесь со мною?\nЯ точно как во сне." },
               { type: "remark", content: "(Торопко и громко)" },
-              { type: "text", content: "Где он? что с ним? Скажите мне." }
+              { type: "text", text: "Где он? что с ним? Скажите мне." }
             ]
           },
           {
-            type: "line",
             id: "8-10",
-            character: "Чацкий",
+            role: "chatsky",
             segments: [
-              { type: "text", content: "Пускай себе сломил бы шею,\nВас чуть было не уморил." }
+              { type: "text", text: "Пускай себе сломил бы шею,\nВас чуть было не уморил." }
             ]
           },
           {
-            type: "line",
             id: "8-11",
-            character: "София",
+            role: "sofia",
             segments: [
-              { type: "text", content: "Убийственны холодностью своею!\nСмотреть на вас, вас слушать нету сил." }
+              { type: "text", text: "Убийственны холодностью своею!\nСмотреть на вас, вас слушать нету сил." }
             ]
           },
           {
-            type: "line",
             id: "8-12",
-            character: "Чацкий",
+            role: "chatsky",
             segments: [
-              { type: "text", content: "Прикажете мне за него терзаться?" }
+              { type: "text", text: "Прикажете мне за него терзаться?" }
             ]
           },
           {
-            type: "line",
             id: "8-13",
-            character: "София",
+            role: "sofia",
             segments: [
-              { type: "text", content: "Туда бежать, там быть, помочь ему стараться." }
+              { type: "text", text: "Туда бежать, там быть, помочь ему стараться." }
             ]
           },
           {
-            type: "line",
             id: "8-14",
-            character: "Чацкий",
+            role: "chatsky",
             segments: [
-              { type: "text", content: "Чтоб оставались вы без помощи одне?" }
+              { type: "text", text: "Чтоб оставались вы без помощи одне?" }
             ]
           },
           {
-            type: "line",
             id: "8-15",
-            character: "София",
+            role: "sofia",
             segments: [
-              { type: "text", content: "На что вы мне?\nДа, правда, не свои беды́ — для вас забавы,\nОтец родной убейся — все равно." },
+              { type: "text", text: "На что вы мне?\nДа, правда, не свои беды́ — для вас забавы,\nОтец родной убейся — все равно." },
               { type: "remark", content: "(Лизе.)" },
-              { type: "text", content: "Пойдем туда, бежим." }
+              { type: "text", text: "Пойдем туда, бежим." }
             ]
           },
           {
-            type: "line",
             id: "8-16",
-            character: "Лиза",
+            role: "liza",
             preRemark: "(отводит ее в сторону)",
             segments: [
-              { type: "text", content: "Опомнитесь! куда вы?\nОн жив, здоров, смотрите здесь в окно." }
+              {
+                type: "text",
+                text: "Опомнитесь! куда вы?\nОн жив, здоров, смотрите здесь в окно.",
+                textStressed: "Опо́мнитесь! куда́ вы?\nОн жив, здоро́в, смотри́те здесь в окно́."
+              },
+              { type: "remark", content: "София в окошко высовывается." }
             ]
           },
           {
-            type: "direction",
-            id: "8-dir-2",
-            content: "София в окошко высовывается."
-          },
-          {
-            type: "line",
             id: "8-17",
-            character: "Чацкий",
+            role: "chatsky",
             segments: [
-              { type: "text", content: "Смятенье! обморок! поспешность! гнев! испуга!\nТак можно только ощущать,\nКогда лишаешься единственного друга." }
+              { type: "text", text: "Смятенье! обморок! поспешность! гнев! испуга!\nТак можно только ощущать,\nКогда лишаешься единственного друга." }
             ]
           },
           {
-            type: "line",
             id: "8-18",
-            character: "София",
+            role: "sofia",
             segments: [
-              { type: "text", content: "Сюда идут. Руки не может он поднять." }
+              { type: "text", text: "Сюда идут. Руки не может он поднять." }
             ]
           },
           {
-            type: "line",
             id: "8-19",
-            character: "Чацкий",
+            role: "chatsky",
             segments: [
-              { type: "text", content: "Желал бы с ним убиться..." }
+              { type: "text", text: "Желал бы с ним убиться..." }
             ]
           },
           {
-            type: "line",
             id: "8-20",
-            character: "Лиза",
+            role: "liza",
             segments: [
-              { type: "text", content: "Для компаньи?" }
+              {
+                type: "text",
+                text: "Для компаньи?",
+                textStressed: "Для компа́ньи?"
+              }
             ]
           },
           {
-            type: "line",
             id: "8-21",
-            character: "София",
+            role: "sofia",
             segments: [
-              { type: "text", content: "Нет, оставайтесь при желаньи." }
+              { type: "text", text: "Нет, оставайтесь при желаньи." }
             ]
           }
         ]
@@ -1074,87 +1115,77 @@
         participants: "София, Лиза, Чацкий, Скалозуб, Молчалин (с подвязанною рукою).",
         items: [
           {
-            type: "line",
             id: "9-1",
-            character: "Скалозуб",
+            role: "skalozub",
             segments: [
-              { type: "text", content: "Воскрес и невредим, рука\nУшиблена слегка,\nИ впрочем все фальшивая тревога." }
+              { type: "text", text: "Воскрес и невредим, рука\nУшиблена слегка,\nИ впрочем все фальшивая тревога." }
             ]
           },
           {
-            type: "line",
             id: "9-2",
-            character: "Молчалин",
+            role: "molchalin",
             segments: [
-              { type: "text", content: "Я вас перепугал, простите ради бога." }
+              { type: "text", text: "Я вас перепугал, простите ради бога." }
             ]
           },
           {
-            type: "line",
             id: "9-3",
-            character: "Скалозуб",
+            role: "skalozub",
             segments: [
-              { type: "text", content: "Ну! я не знал, что будет из того\nВам ирритация. Опро́метью вбежали. —\nМы вздрогнули. — Вы в обморок упали,\nИ что ж? — весь страх из ничего." }
+              { type: "text", text: "Ну! я не знал, что будет из того\nВам ирритация. Опро́метью вбежали. —\nМы вздрогнули. — Вы в обморок упали,\nИ что ж? — весь страх из ничего." }
             ]
           },
           {
-            type: "line",
             id: "9-4",
-            character: "София",
+            role: "sofia",
             preRemark: "(не глядя ни на кого)",
             segments: [
-              { type: "text", content: "Ах! очень вижу: из пустого,\nА вся еще теперь дрожу." }
+              { type: "text", text: "Ах! очень вижу: из пустого,\nА вся еще теперь дрожу." }
             ]
           },
           {
-            type: "line",
             id: "9-5",
-            character: "Чацкий",
+            role: "chatsky",
             preRemark: "(про себя)",
             segments: [
-              { type: "text", content: "С Молчалиным ни слова!" }
+              { type: "text", text: "С Молчалиным ни слова!" }
             ]
           },
           {
-            type: "line",
             id: "9-6",
-            character: "София",
+            role: "sofia",
             preRemark: "(по-прежнему)",
             segments: [
-              { type: "text", content: "Однако о себе скажу,\nЧто не труслива. Так, бывает,\nКарета свалится, подымут: я опять\nГотова сызнова скакать;\nНо все малейшее в других меня пугает,\nХоть нет великого несчастья от того,\nХоть незнакомый мне, — до этого нет дела." }
+              { type: "text", text: "Однако о себе скажу,\nЧто не труслива. Так, бывает,\nКарета свалится, подымут: я опять\nГотова сызнова скакать;\nНо все малейшее в других меня пугает,\nХоть нет великого несчастья от того,\nХоть незнакомый мне, — до этого нет дела." }
             ]
           },
           {
-            type: "line",
             id: "9-7",
-            character: "Чацкий",
+            role: "chatsky",
             preRemark: "(про себя)",
             segments: [
-              { type: "text", content: "Прощенья просит у него,\nЧто раз о ком-то пожалела!" }
+              { type: "text", text: "Прощенья просит у него,\nЧто раз о ком-то пожалела!" }
             ]
           },
           {
-            type: "line",
             id: "9-8",
-            character: "Скалозуб",
+            role: "skalozub",
             segments: [
-              { type: "text", content: "Позвольте расскажу вам весть:\nКнягиня Ласова какая-то здесь есть,\nНаездница, вдова, но нет примеров,\nЧтоб ездило с ней много кавалеров.\nНа днях расшиблась в пух, —\nЖоке́ не поддержал, считал он, видно, мух.\nИ без того она, как слышно, неуклюжа,\nТеперь ребра недостает,\nТак для поддержки ищет мужа." }
+              { type: "text", text: "Позвольте расскажу вам весть:\nКнягиня Ласова какая-то здесь есть,\nНаездница, вдова, но нет примеров,\nЧтоб ездило с ней много кавалеров.\nНа днях расшиблась в пух, —\nЖоке́ не поддержал, считал он, видно, мух.\nИ без того она, как слышно, неуклюжа,\nТеперь ребра недостает,\nТак для поддержки ищет мужа." }
             ]
           },
           {
-            type: "line",
             id: "9-9",
-            character: "София",
+            role: "sofia",
             segments: [
-              { type: "text", content: "Ах! Александр Андреич, вот,\nЯви́тесь, вы вполне великодушны:\nК несчастью ближнего вы так неравнодушны." }
+              { type: "text", text: "Ах! Александр Андреич, вот,\nЯви́тесь, вы вполне великодушны:\nК несчастью ближнего вы так неравнодушны." }
             ]
           },
           {
-            type: "line",
             id: "9-10",
-            character: "Чацкий",
+            role: "chatsky",
             segments: [
-              { type: "text", content: "Да-с, это я сейчас явил,\nМоим усерднейшим стараньем,\nИ прысканьем, и оттираньем;\nНе знаю для кого, но вас я воскресил." },
+              { type: "text", text: "Да-с, это я сейчас явил,\nМоим усерднейшим стараньем,\nИ прысканьем, и оттираньем;\nНе знаю для кого, но вас я воскресил." },
               { type: "remark", content: "(Берет шляпу и уходит.)" }
             ]
           }
@@ -1166,52 +1197,46 @@
         participants: "Те же, кроме Чацкого.",
         items: [
           {
-            type: "line",
             id: "10-1",
-            character: "София",
+            role: "sofia",
             segments: [
-              { type: "text", content: "Вы вечером к нам будете?" }
+              { type: "text", text: "Вы вечером к нам будете?" }
             ]
           },
           {
-            type: "line",
             id: "10-2",
-            character: "Скалозуб",
+            role: "skalozub",
             segments: [
-              { type: "text", content: "Как рано?" }
+              { type: "text", text: "Как рано?" }
             ]
           },
           {
-            type: "line",
             id: "10-3",
-            character: "София",
+            role: "sofia",
             segments: [
-              { type: "text", content: "Пораньше: съедутся домашние друзья,\nПотанцевать под фортопияно,\nМы в трауре, так балу дать нельзя." }
+              { type: "text", text: "Пораньше: съедутся домашние друзья,\nПотанцевать под фортопияно,\nМы в трауре, так балу дать нельзя." }
             ]
           },
           {
-            type: "line",
             id: "10-4",
-            character: "Скалозуб",
+            role: "skalozub",
             segments: [
-              { type: "text", content: "Явлюсь, но к батюшке зайти я обещался,\nОткланяюсь." }
+              { type: "text", text: "Явлюсь, но к батюшке зайти я обещался,\nОткланяюсь." }
             ]
           },
           {
-            type: "line",
             id: "10-5",
-            character: "София",
+            role: "sofia",
             segments: [
-              { type: "text", content: "Прощайте." }
+              { type: "text", text: "Прощайте." }
             ]
           },
           {
-            type: "line",
             id: "10-6",
-            character: "Скалозуб",
+            role: "skalozub",
             preRemark: "(жмет руку Молчалину)",
             segments: [
-              { type: "text", content: "Ваш слуга." },
+              { type: "text", text: "Ваш слуга." },
               { type: "remark", content: "(Уходит.)" }
             ]
           }
@@ -1223,100 +1248,96 @@
         participants: "София, Лиза, Молчалин.",
         items: [
           {
-            type: "line",
             id: "11-1",
-            character: "София",
+            role: "sofia",
             segments: [
-              { type: "text", content: "Молчалин! как во мне рассудок цел остался!\nВедь знаете, как жизнь мне ваша дорога!\nЗачем же ей играть, и так неосторожно?\nСкажите, что у вас с рукой?\nНе дать ли капель вам? не нужен ли покой?\nПошлемте к доктору, пренебрегать не должно." }
+              { type: "text", text: "Молчалин! как во мне рассудок цел остался!\nВедь знаете, как жизнь мне ваша дорога!\nЗачем же ей играть, и так неосторожно?\nСкажите, что у вас с рукой?\nНе дать ли капель вам? не нужен ли покой?\nПошлемте к доктору, пренебрегать не должно." }
             ]
           },
           {
-            type: "line",
             id: "11-2",
-            character: "Молчалин",
+            role: "molchalin",
             segments: [
-              { type: "text", content: "Платком перевязал, не больно мне с тех пор." }
+              { type: "text", text: "Платком перевязал, не больно мне с тех пор." }
             ]
           },
           {
-            type: "line",
             id: "11-3",
-            character: "Лиза",
+            role: "liza",
             segments: [
-              { type: "text", content: "Ударюсь об заклад, что вздор,\nИ если б не к лицу, не нужно перевязки;\nА то не вздор, что вам не избежать огласки:\nНа смех того гляди подымет Чацкий вас;\nИ Скалозуб, как свой хохол закрутит,\nРасскажет обморок, прибавит сто прикрас;\nШутить и он горазд, ведь нынче кто не шутит!" }
+              {
+                type: "text",
+                text: "Ударюсь об заклад, что вздор,\nИ если б не к лицу, не нужно перевязки;\nА то не вздор, что вам не избежать огласки:\nНа смех того гляди подымет Чацкий вас;\nИ Скалозуб, как свой хохол закрутит,\nРасскажет обморок, прибавит сто прикрас;\nШутить и он горазд, ведь нынче кто не шутит!",
+                textStressed: "Уда́рюсь об закла́д, что вздор,\nИ е́сли б не к лицу́, не ну́жно перевя́зки;\nА то не вздор, что вам не избежа́ть огла́ски:\nНа смех того́ гляди́ поды́мет Ча́цкий вас;\nИ Скалозу́б, как свой хохо́л закру́тит,\nРасска́жет о́бморок, приба́вит сто прикра́с;\nШути́ть и он гора́зд, ведь ны́нче кто не шу́тит!"
+              }
             ]
           },
           {
-            type: "line",
             id: "11-4",
-            character: "София",
+            role: "sofia",
             segments: [
-              { type: "text", content: "А кем из них я дорожу?\nХочу люблю, хочу скажу.\nМолчалин! будто я себя не принуждала?\nВошли вы, слова не сказала,\nПри них не смела я дохнуть,\nУ вас спросить, на вас взглянуть." }
+              { type: "text", text: "А кем из них я дорожу?\nХочу люблю, хочу скажу.\nМолчалин! будто я себя не принуждала?\nВошли вы, слова не сказала,\nПри них не смела я дохнуть,\nУ вас спросить, на вас взглянуть." }
             ]
           },
           {
-            type: "line",
             id: "11-5",
-            character: "Молчалин",
+            role: "molchalin",
             segments: [
-              { type: "text", content: "Нет, Софья Павловна, вы слишком откровенны." }
+              { type: "text", text: "Нет, Софья Павловна, вы слишком откровенны." }
             ]
           },
           {
-            type: "line",
             id: "11-6",
-            character: "София",
+            role: "sofia",
             segments: [
-              { type: "text", content: "Откуда скрытность почерпнуть!\nГотова я была в окошко, к вам прыгну́ть.\nДа что мне до кого? до них? до всей вселенны?\nСмешно? — пусть шутят их; досадно? — пусть бранят." }
+              { type: "text", text: "Откуда скрытность почерпнуть!\nГотова я была в окошко, к вам прыгну́ть.\nДа что мне до кого? до них? до всей вселенны?\nСмешно? — пусть шутят их; досадно? — пусть бранят." }
             ]
           },
           {
-            type: "line",
             id: "11-7",
-            character: "Молчалин",
+            role: "molchalin",
             segments: [
-              { type: "text", content: "Не повредила бы нам откровенность эта." }
+              { type: "text", text: "Не повредила бы нам откровенность эта." }
             ]
           },
           {
-            type: "line",
             id: "11-8",
-            character: "София",
+            role: "sofia",
             segments: [
-              { type: "text", content: "Неужто на дуэль вас вызвать захотят?" }
+              { type: "text", text: "Неужто на дуэль вас вызвать захотят?" }
             ]
           },
           {
-            type: "line",
             id: "11-9",
-            character: "Молчалин",
+            role: "molchalin",
             segments: [
-              { type: "text", content: "Ах! злые языки страшнее пистолета." }
+              { type: "text", text: "Ах! злые языки страшнее пистолета." }
             ]
           },
           {
-            type: "line",
             id: "11-10",
-            character: "Лиза",
+            role: "liza",
             segments: [
-              { type: "text", content: "Сидят они у батюшки теперь,\nВот кабы вы порхнули в дверь\nС лицом веселым, беззаботно:\nКогда нам скажут, что хотим,\nКуда как верится охотно!\nИ Александр Андреич, — с ним\nО прежних днях, о тех проказах\nПоразвернитесь-ка в рассказах:\nУлыбочка и пара слов,\nИ кто влюблен — на все готов." }
+              {
+                type: "text",
+                text: "Сидят они у батюшки теперь,\nВот кабы вы порхнули в дверь\nС лицом веселым, беззаботно:\nКогда нам скажут, что хотим,\nКуда как верится охотно!\nИ Александр Андреич, — с ним\nО прежних днях, о тех проказах\nПоразвернитесь-ка в рассказах:\nУлыбочка и пара слов,\nИ кто влюблен — на все готов.",
+                textStressed: "Сидя́т они́ у ба́тюшки тепе́рь,\nВот кабы́ вы порхну́ли в дверь\nС лицо́м весёлым, беззабо́тно:\nКогда́ нам ска́жут, что хоти́м,\nКуда́ как ве́рится охо́тно!\nИ Алекса́ндр Андре́ич, — с ним\nО пре́жних днях, о тех прока́зах\nПоразверни́тесь-ка в расска́зах:\nУлы́бочка и па́ра слов,\nИ кто влюблён — на все гото́в."
+              }
             ]
           },
           {
-            type: "line",
             id: "11-11",
-            character: "Молчалин",
+            role: "molchalin",
             segments: [
-              { type: "text", content: "Я вам советовать не смею." },
+              { type: "text", text: "Я вам советовать не смею." },
               { type: "remark", content: "(Целует ей руку.)" }
             ]
           },
           {
-            type: "line",
             id: "11-12",
-            character: "София",
+            role: "sofia",
             segments: [
-              { type: "text", content: "Хотите вы?.. Пойду любезничать сквозь слез;\nБоюсь, что выдержать притворства не сумею.\nЗачем сюда бог Чацкого принес!" },
+              { type: "text", text: "Хотите вы?.. Пойду любезничать сквозь слез;\nБоюсь, что выдержать притворства не сумею.\nЗачем сюда бог Чацкого принес!" },
               { type: "remark", content: "(Уходит.)" }
             ]
           }
@@ -1328,76 +1349,83 @@
         participants: "Молчалин, Лиза.",
         items: [
           {
-            type: "line",
             id: "12-1",
-            character: "Молчалин",
+            role: "molchalin",
             segments: [
-              { type: "text", content: "Веселое созданье ты! живое!" }
+              { type: "text", text: "Веселое созданье ты! живое!" }
             ]
           },
           {
-            type: "line",
             id: "12-2",
-            character: "Лиза",
+            role: "liza",
             segments: [
-              { type: "text", content: "Прошу пустить, и без меня вас двое." }
+              {
+                type: "text",
+                text: "Прошу пустить, и без меня вас двое.",
+                textStressed: "Прошу́ пусти́ть, и без меня́ вас дво́е."
+              }
             ]
           },
           {
-            type: "line",
             id: "12-3",
-            character: "Молчалин",
+            role: "molchalin",
             segments: [
-              { type: "text", content: "Какое личико твое!\nКак я тебя люблю!" }
+              { type: "text", text: "Какое личико твое!\nКак я тебя люблю!" }
             ]
           },
           {
-            type: "line",
             id: "12-4",
-            character: "Лиза",
+            role: "liza",
             segments: [
-              { type: "text", content: "А барышню?" }
+              {
+                type: "text",
+                text: "А барышню?",
+                textStressed: "А ба́рышню?"
+              }
             ]
           },
           {
-            type: "line",
             id: "12-5",
-            character: "Молчалин",
+            role: "molchalin",
             segments: [
-              { type: "text", content: "Ее\nПо должности, тебя..." },
+              { type: "text", text: "Ее\nПо должности, тебя..." },
               { type: "remark", content: "(Хочет ее обнять.)" }
             ]
           },
           {
-            type: "line",
             id: "12-6",
-            character: "Лиза",
+            role: "liza",
             segments: [
-              { type: "text", content: "От скуки!\nПрошу подальше руки!" }
+              {
+                type: "text",
+                text: "От скуки!\nПрошу подальше руки!",
+                textStressed: "От ску́ки!\nПрошу́ пода́льше ру́ки!"
+              }
             ]
           },
           {
-            type: "line",
             id: "12-7",
-            character: "Молчалин",
+            role: "molchalin",
             segments: [
-              { type: "text", content: "Есть у меня вещицы три:\nЕсть туалет, прехитрая работа —\nСнаружи зеркальце, и зеркальце внутри,\nКругом всё прорезь, позолота;\nПодушечка, из бисера узор;\nИ перламутровый прибор:\nИгольничек и ножинки, как милы!\nЖемчужинки, растертые в белилы!\nПомада есть для губ, и для других причин,\nС духами сткляночки: резеда и жасмин." }
+              { type: "text", text: "Есть у меня вещицы три:\nЕсть туалет, прехитрая работа —\nСнаружи зеркальце, и зеркальце внутри,\nКругом всё прорезь, позолота;\nПодушечка, из бисера узор;\nИ перламутровый прибор:\nИгольничек и ножинки, как милы!\nЖемчужинки, растертые в белилы!\nПомада есть для губ, и для других причин,\nС духами сткляночки: резеда и жасмин." }
             ]
           },
           {
-            type: "line",
             id: "12-8",
-            character: "Лиза",
+            role: "liza",
             segments: [
-              { type: "text", content: "Вы знаете, что я не льщусь на интересы;\nСкажите лучше, почему\nВы с барышней скромны, а с горнишной повесы?" }
+              {
+                type: "text",
+                text: "Вы знаете, что я не льщусь на интересы;\nСкажите лучше, почему\nВы с барышней скромны, а с горнишной повесы?",
+                textStressed: "Вы зна́ете, что я не льщусь на интере́сы;\nСкажи́те лу́чше, почему́\nВы с ба́рышней скромны́, а с го́рнишной пове́сы?"
+              }
             ]
           },
           {
-            type: "line",
             id: "12-9",
-            character: "Молчалин",
+            role: "molchalin",
             segments: [
-              { type: "text", content: "Сегодня болен я, обвязки не сниму;\nПриди в обед, побудь со мною;\nЯ правду всю тебе открою." },
+              { type: "text", text: "Сегодня болен я, обвязки не сниму;\nПриди в обед, побудь со мною;\nЯ правду всю тебе открою." },
               { type: "remark", content: "(Уходит в боковую дверь.)" }
             ]
           }
@@ -1409,20 +1437,22 @@
         participants: "София, Лиза.",
         items: [
           {
-            type: "line",
             id: "13-1",
-            character: "София",
+            role: "sofia",
             segments: [
-              { type: "text", content: "Была у батюшки, там нету никого.\nСегодня я больна, и не пойду обедать.\nСкажи Молчалину, и позови его,\nЧтоб он пришел меня проведать." },
+              { type: "text", text: "Была у батюшки, там нету никого.\nСегодня я больна, и не пойду обедать.\nСкажи Молчалину, и позови его,\nЧтоб он пришел меня проведать." },
               { type: "remark", content: "(Уходит к себе.)" }
             ]
           },
           {
-            type: "line",
             id: "13-2",
-            character: "Лиза",
+            role: "liza",
             segments: [
-              { type: "text", content: "Ну! люди в здешней стороне!\nОна к нему, а он ко мне,\nА я... одна лишь я любви до смерти трушу, —\nА как не полюбить буфетчика Петрушу!" }
+              {
+                type: "text",
+                text: "Ну! люди в здешней стороне!\nОна к нему, а он ко мне,\nА я... одна лишь я любви до смерти трушу, —\nА как не полюбить буфетчика Петрушу!",
+                textStressed: "Ну! лю́ди в зде́шней стороне́!\nОна́ к нему́, а он ко мне,\nА я... одна́ лишь я любви́ до сме́рти тру́шу, —\nА как не полюби́ть буфе́тчика Петру́шу!"
+              }
             ]
           }
         ]
@@ -1436,32 +1466,28 @@
       try {
         const saved = localStorage.getItem("gou_trainer_theme");
         if (saved === "dark" || saved === "light") return saved;
-      } catch (err) {
-        // Игнорируем ограничения sandbox/приватного режима
-      }
+      } catch (e) {}
       return "light";
     }
 
     function saveTheme(theme) {
       try {
         localStorage.setItem("gou_trainer_theme", theme);
-      } catch (err) {
-        // Игнорируем ограничения sandbox/приватного режима
-      }
+      } catch (e) {}
     }
 
     const state = {
-      role: "Молчалин",        // "ALL" | "Молчалин" | "София" | "Чацкий" | "Лиза" | "Скалозуб"
-      sceneFilter: "ALL",      // "ALL" | 7..13
-      mode: "script",          // "script" | "rehearsal" | "reading"
+      role: "molchalin",        // 'all' | 'molchalin' | 'sofia' | 'chatsky' | 'liza' | 'skalozub'
+      sceneFilter: "all",       // 'all' | 7..13
+      mode: "script",           // 'script' | 'rehearsal' | 'reading'
       showRemarks: true,
+      lizaStress: true,         // по умолчанию true для роли Лизы
       theme: readSavedTheme(),
-      lineStates: {},          // id -> "hidden" | "first" | "full"
+      lineStates: {},           // id -> 'hidden' | 'first' | 'full'
       rehearsalIndex: 0,
-      rehearsalReveal: "hidden" // "hidden" | "first" | "full"
+      rehearsalReveal: "hidden" // 'hidden' | 'first' | 'full'
     };
 
-    // SVG-иконки солнца и луны для кнопки темы
     const MOON_SVG = `
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
@@ -1487,18 +1513,16 @@
     // =========================================================================
 
     /**
-     * Преобразует слова в первые буквы с сохранением знаков препинания и переносов строк.
-     * Пример: «Я вас перепугал, простите ради бога.» -> «Я в. п., п. р. б.»
+     * Первые буквы слов: сначала очищает комбинирующий знак ударения \u0301,
+     * затем оставляет первые буквы с сохранением знаков препинания и переносов.
      */
-    function toFirstLetters(text) {
-      return text.replace(
-        /([А-Яа-яЁёA-Za-z])([А-Яа-яЁёA-Za-z\u0301]*)(\.{1,3})?/g,
+    function toFirstLetters(str) {
+      const cleaned = str.replace(/\u0301/g, "");
+      return cleaned.replace(
+        /([А-Яа-яЁёA-Za-z])([А-Яа-яЁёA-Za-z]*)(\.{1,3})?/g,
         (match, first, rest, dots) => {
-          const cleanRest = rest.replace(/\u0301/g, "");
-          if (dots) {
-            return first + dots;
-          }
-          return cleanRest.length === 0 ? first : first + ".";
+          if (dots) return first + dots;
+          return rest.length === 0 ? first : first + ".";
         }
       );
     }
@@ -1512,16 +1536,15 @@
     }
 
     function getFilteredScenes() {
-      if (state.sceneFilter === "ALL") return SCENES;
+      if (state.sceneFilter === "all") return SCENES;
       return SCENES.filter(s => s.id === state.sceneFilter);
     }
 
-    function countLinesForRole(roleId, scenes) {
+    function countLinesForRole(roleKey, scenes) {
       let total = 0;
       for (const scene of scenes) {
         for (const item of scene.items) {
-          if (item.type !== "line") continue;
-          if (roleId === "ALL" || item.character === roleId) {
+          if (roleKey === "all" || item.role === roleKey) {
             total++;
           }
         }
@@ -1529,42 +1552,44 @@
       return total;
     }
 
-    /**
-     * Формирует пошаговый список карточек для режима «Репетиция».
-     * В контекст (подачу) попадают до двух предыдущих элементов (реплики партнеров или ремарки).
-     */
+    function getSegmentText(seg, lineRole) {
+      if (state.role === "liza" && state.lizaStress && lineRole === "liza" && seg.textStressed) {
+        return seg.textStressed;
+      }
+      return seg.text;
+    }
+
+    function renderSegmentsHtml(item, displayMode = "full") {
+      return item.segments
+        .map(seg => {
+          if (seg.type === "remark") {
+            if (!state.showRemarks) return "";
+            return `<span class="inline-remark">${escapeHtml(seg.content)}</span>`;
+          }
+          const rawText = getSegmentText(seg, item.role);
+          const finalText = displayMode === "first" ? toFirstLetters(rawText) : rawText;
+          return `<span class="line-text">${escapeHtml(finalText)}</span>`;
+        })
+        .join("");
+    }
+
     function getRehearsalSteps() {
-      if (state.role === "ALL") return [];
+      if (state.role === "all") return [];
       const scenes = getFilteredScenes();
       const steps = [];
 
       for (const scene of scenes) {
         scene.items.forEach((item, idx) => {
-          if (item.type === "line" && item.character === state.role) {
+          if (item.role === state.role) {
             const cues = [];
             for (let j = Math.max(0, idx - 2); j < idx; j++) {
-              const prev = scene.items[j];
-              if (prev.type === "direction" && !state.showRemarks) continue;
-              cues.push(prev);
+              cues.push(scene.items[j]);
             }
             steps.push({ scene, line: item, cues });
           }
         });
       }
       return steps;
-    }
-
-    function renderSegmentsHtml(segments, mode = "full") {
-      return segments
-        .map(seg => {
-          if (seg.type === "remark") {
-            if (!state.showRemarks) return "";
-            return `<span class="inline-remark">${escapeHtml(seg.content)}</span>`;
-          }
-          const text = mode === "first" ? toFirstLetters(seg.content) : seg.content;
-          return `<span class="line-text">${escapeHtml(text)}</span>`;
-        })
-        .join("");
     }
 
     // =========================================================================
@@ -1588,7 +1613,7 @@
         const isActive = state.role === r.id;
         return `
           <button class="chip ${isActive ? "active" : ""}" data-role="${r.id}" type="button">
-            ${r.id !== "ALL" ? `<span class="role-dot" style="background:${r.color}"></span>` : ""}
+            ${r.id !== "all" ? `<span class="role-dot" style="background:${r.color}"></span>` : ""}
             <span>${r.label}</span>
             <span class="badge">${count}</span>
           </button>
@@ -1598,7 +1623,7 @@
       // Фильтр по явлениям
       const sceneContainer = document.getElementById("sceneChips");
       const sceneOptions = [
-        { id: "ALL", label: "Все явления" },
+        { id: "all", label: "Все явления" },
         ...SCENES.map(s => ({ id: s.id, label: `Явление ${s.id}` }))
       ];
       sceneContainer.innerHTML = sceneOptions.map(opt => {
@@ -1623,18 +1648,32 @@
       remarksBtn.setAttribute("aria-pressed", String(state.showRemarks));
       document.getElementById("remarksStatus").textContent = state.showRemarks ? "Вкл" : "Выкл";
       document.getElementById("remarksIcon").textContent = state.showRemarks ? "👁️" : "🙈";
+
+      // Кнопка ударений для Лизы — ВСЕГДА видна при state.role === 'liza'
+      const stressBtn = document.getElementById("toggleStressBtn");
+      if (state.role === "liza") {
+        stressBtn.style.display = "inline-flex";
+        stressBtn.classList.toggle("is-off", !state.lizaStress);
+        stressBtn.setAttribute("aria-pressed", String(state.lizaStress));
+        document.getElementById("stressText").textContent = state.lizaStress
+          ? "Убрать ударения"
+          : "Показать ударения";
+      } else {
+        stressBtn.style.display = "none";
+      }
     }
 
     function renderScriptOrReading() {
       const scenes = getFilteredScenes();
-      const isScriptMode = state.mode === "script" && state.role !== "ALL";
+      const isScriptMode = state.mode === "script" && state.role !== "all";
+      const activeRoleLabel = ROLE_MAP[state.role] ? ROLE_MAP[state.role].label : "";
       let html = "";
 
       if (isScriptMode) {
         html += `
           <div class="bulk-bar">
             <span class="bulk-info">
-              Роль <strong style="color:var(--text)">${state.role}</strong> · кликните по реплике для переключения: Скрыто → Первые буквы → Показано
+              Роль <strong style="color:var(--text)">${activeRoleLabel}</strong> · кликните по реплике: Скрыто → Первые буквы → Показано
             </span>
             <div class="bulk-actions">
               <button class="btn-sm" data-bulk="hidden" type="button">Скрыть все мои</button>
@@ -1655,15 +1694,10 @@
         `;
 
         for (const item of scene.items) {
-          if (item.type === "direction") {
-            if (state.showRemarks) {
-              html += `<div class="stage-direction">${escapeHtml(item.content)}</div>`;
-            }
-            continue;
-          }
-
-          const isTarget = state.role !== "ALL" && item.character === state.role;
-          const color = ROLE_COLOR_MAP[item.character] || "var(--accent)";
+          const isTarget = state.role !== "all" && item.role === state.role;
+          const roleInfo = ROLE_MAP[item.role];
+          const color = roleInfo ? roleInfo.color : "var(--accent)";
+          const charLabel = roleInfo ? roleInfo.label : item.role;
           const preRemarkHtml = state.showRemarks && item.preRemark
             ? `<span class="remark">${escapeHtml(item.preRemark)}</span>`
             : "";
@@ -1674,16 +1708,16 @@
             if (lState === "hidden") {
               bodyHtml = `<div class="hidden-placeholder">Реплика скрыта — нажмите, чтобы открыть подсказку</div>`;
             } else if (lState === "first") {
-              bodyHtml = `<div class="first-letters-box">${renderSegmentsHtml(item.segments, "first")}</div>`;
+              bodyHtml = `<div class="first-letters-box">${renderSegmentsHtml(item, "first")}</div>`;
             } else {
-              bodyHtml = `<div class="line-body">${renderSegmentsHtml(item.segments, "full")}</div>`;
+              bodyHtml = `<div class="line-body">${renderSegmentsHtml(item, "full")}</div>`;
             }
 
             html += `
               <article class="line-item interactive-line" data-cycle-line="${item.id}" style="border-left-color:${color}">
                 <div class="line-header">
                   <div class="line-header-left">
-                    <span class="char-name" style="color:${color}">${item.character}</span>
+                    <span class="char-name" style="color:${color}">${charLabel}</span>
                     ${preRemarkHtml}
                   </div>
                   <span class="tap-hint">${lState === "hidden" ? "Клик → первые буквы" : lState === "first" ? "Клик → показать" : "Клик → скрыть"}</span>
@@ -1699,7 +1733,7 @@
           } else {
             let itemClass = "line-item";
             let borderStyle = "";
-            if (state.role === "ALL") {
+            if (state.role === "all") {
               itemClass = "line-item";
             } else if (isTarget) {
               itemClass = "line-item highlighted-line";
@@ -1712,11 +1746,11 @@
               <article class="${itemClass}" ${borderStyle}>
                 <div class="line-header">
                   <div class="line-header-left">
-                    <span class="char-name" style="color:${isTarget || state.role === "ALL" ? color : "var(--text-muted)"}">${item.character}</span>
+                    <span class="char-name" style="color:${isTarget || state.role === "all" ? color : "var(--text-muted)"}">${charLabel}</span>
                     ${preRemarkHtml}
                   </div>
                 </div>
-                <div class="line-body">${renderSegmentsHtml(item.segments, "full")}</div>
+                <div class="line-body">${renderSegmentsHtml(item, "full")}</div>
               </article>
             `;
           }
@@ -1731,13 +1765,13 @@
     function renderRehearsal() {
       const root = document.getElementById("contentRoot");
 
-      if (state.role === "ALL") {
+      if (state.role === "all") {
         root.innerHTML = `
           <div class="empty-state">
             <h3>Выберите конкретного персонажа для репетиции</h3>
-            <p>В режиме «Репетиция» тренажер показывает подачу партнеров или ремарку перед вашим вступлением и проверяет каждую реплику по шагам.</p>
+            <p>В режиме «Репетиция» тренажер показывает подачу партнёров перед вашим вступлением и проверяет каждую реплику по шагам.</p>
             <div class="chips">
-              ${ROLES.filter(r => r.id !== "ALL").map(r => `
+              ${ROLES.filter(r => r.id !== "all").map(r => `
                 <button class="chip" data-role="${r.id}" type="button">
                   <span class="role-dot" style="background:${r.color}"></span>
                   ${r.label}
@@ -1750,13 +1784,15 @@
       }
 
       const steps = getRehearsalSteps();
+      const activeRoleLabel = ROLE_MAP[state.role] ? ROLE_MAP[state.role].label : "";
+
       if (steps.length === 0) {
         root.innerHTML = `
           <div class="empty-state">
-            <h3>У роли «${state.role}» нет реплик в выбранном явлении</h3>
+            <h3>У роли «${activeRoleLabel}» нет реплик в выбранном явлении</h3>
             <p>Переключите фильтр на «Все явления» или выберите другое явление.</p>
             <div class="chips">
-              <button class="chip active" data-scene="ALL" type="button">Показать все явления</button>
+              <button class="chip active" data-scene="all" type="button">Показать все явления</button>
             </div>
           </div>
         `;
@@ -1768,27 +1804,26 @@
 
       const current = steps[state.rehearsalIndex];
       const progressPct = Math.round(((state.rehearsalIndex + 1) / steps.length) * 100);
-      const targetColor = ROLE_COLOR_MAP[state.role] || "var(--accent)";
+      const targetColor = ROLE_MAP[state.role] ? ROLE_MAP[state.role].color : "var(--accent)";
 
       let cuesHtml = "";
       if (current.cues.length === 0) {
         cuesHtml = `<div class="cue-item" style="font-style:italic;">Начало явления (${current.scene.title}: ${escapeHtml(current.scene.participants)}). Ваша реплика первая!</div>`;
       } else {
         cuesHtml = current.cues.map(c => {
-          if (c.type === "direction") {
-            return `<div class="cue-item" style="font-style:italic;">[Ремарка: ${escapeHtml(c.content)}]</div>`;
-          }
-          const cColor = ROLE_COLOR_MAP[c.character] || "var(--text-muted)";
+          const cRole = ROLE_MAP[c.role];
+          const cColor = cRole ? cRole.color : "var(--text-muted)";
+          const cLabel = cRole ? cRole.label : c.role;
           const pre = state.showRemarks && c.preRemark ? `<span class="remark">${escapeHtml(c.preRemark)}</span>` : "";
           return `
             <div class="cue-item" style="border-left-color:${cColor}">
               <div class="line-header">
                 <div class="line-header-left">
-                  <span class="char-name" style="color:${cColor}">${c.character}</span>
+                  <span class="char-name" style="color:${cColor}">${cLabel}</span>
                   ${pre}
                 </div>
               </div>
-              <div class="line-body">${renderSegmentsHtml(c.segments, "full")}</div>
+              <div class="line-body">${renderSegmentsHtml(c, "full")}</div>
             </div>
           `;
         }).join("");
@@ -1802,9 +1837,9 @@
       if (state.rehearsalReveal === "hidden") {
         targetBody = `<div class="hidden-placeholder">Вспомните свою реплику и проверьте себя</div>`;
       } else if (state.rehearsalReveal === "first") {
-        targetBody = `<div class="first-letters-box">${renderSegmentsHtml(current.line.segments, "first")}</div>`;
+        targetBody = `<div class="first-letters-box">${renderSegmentsHtml(current.line, "first")}</div>`;
       } else {
-        targetBody = `<div class="line-body">${renderSegmentsHtml(current.line.segments, "full")}</div>`;
+        targetBody = `<div class="line-body">${renderSegmentsHtml(current.line, "full")}</div>`;
       }
 
       root.innerHTML = `
@@ -1827,7 +1862,7 @@
           <div class="target-card" style="border-color:${targetColor}">
             <div class="line-header">
               <div class="line-header-left">
-                <span class="char-name" style="color:${targetColor}">${current.line.character}</span>
+                <span class="char-name" style="color:${targetColor}">${activeRoleLabel}</span>
                 ${targetPre}
               </div>
             </div>
@@ -1869,7 +1904,10 @@
         state.role = newRole;
         state.rehearsalIndex = 0;
         state.rehearsalReveal = "hidden";
-        if (newRole === "ALL" && state.mode === "script") {
+        if (newRole === "liza") {
+          state.lizaStress = true;
+        }
+        if (newRole === "all" && state.mode === "script") {
           state.mode = "reading";
         }
         render();
@@ -1880,7 +1918,7 @@
       const sceneBtn = e.target.closest("[data-scene]");
       if (sceneBtn) {
         const val = sceneBtn.dataset.scene;
-        state.sceneFilter = val === "ALL" ? "ALL" : Number(val);
+        state.sceneFilter = val === "all" ? "all" : Number(val);
         state.rehearsalIndex = 0;
         state.rehearsalReveal = "hidden";
         render();
@@ -1902,7 +1940,7 @@
         const action = bulkBtn.dataset.bulk;
         for (const scene of getFilteredScenes()) {
           for (const item of scene.items) {
-            if (item.type === "line" && item.character === state.role) {
+            if (item.role === state.role) {
               state.lineStates[item.id] = action;
             }
           }
@@ -1920,7 +1958,7 @@
         return;
       }
 
-      // Клик по самой карточке реплики: цикл Скрыто -> Первые буквы -> Показано -> Скрыто
+      // Клик по самой карточке реплики: Скрыто -> Первые буквы -> Показано -> Скрыто
       const cycleCard = e.target.closest("[data-cycle-line]");
       if (cycleCard) {
         const id = cycleCard.dataset.cycleLine;
@@ -1955,6 +1993,12 @@
       }
     });
 
+    // Переключатель ударений для Лизы
+    document.getElementById("toggleStressBtn").addEventListener("click", () => {
+      state.lizaStress = !state.lizaStress;
+      render();
+    });
+
     // Переключатель авторских ремарок
     document.getElementById("toggleRemarksBtn").addEventListener("click", () => {
       state.showRemarks = !state.showRemarks;
@@ -1969,7 +2013,7 @@
 
     // Управление с клавиатуры в режиме «Репетиция»
     document.addEventListener("keydown", (e) => {
-      if (state.mode !== "rehearsal" || state.role === "ALL") return;
+      if (state.mode !== "rehearsal" || state.role === "all") return;
       if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
 
       const steps = getRehearsalSteps();
@@ -2007,4 +2051,3 @@
   </script>
 </body>
 </html>
-```
